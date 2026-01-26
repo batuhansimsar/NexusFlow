@@ -1,11 +1,13 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using NexusFlow.Application.Common.Interfaces;
 using NexusFlow.Domain.Interfaces;
+using NexusFlow.Infrastructure.Authorization.Handlers;
 using NexusFlow.Infrastructure.Hubs;
 using NexusFlow.Infrastructure.Persistence;
 using NexusFlow.Infrastructure.Services;
@@ -86,6 +88,23 @@ public static class DependencyInjection
                 }
             };
         });
+        // Authorization - Policies and Handlers
+        services.AddAuthorizationCore(options =>
+        {
+            // Role-based policies
+            options.AddPolicy("RequireUserRole", policy => 
+                policy.RequireRole("User", "Moderator", "Admin"));
+            
+            options.AddPolicy("RequireModeratorRole", policy => 
+                policy.RequireRole("Moderator", "Admin"));
+            
+            options.AddPolicy("RequireAdminRole", policy => 
+                policy.RequireRole("Admin"));
+        });
+
+        // Register custom authorization handlers
+        services.AddScoped<IAuthorizationHandler, RoomMemberHandler>();
+        services.AddScoped<IAuthorizationHandler, RoomPermissionHandler>();
 
         // Services
         services.AddScoped<IJwtService, JwtService>();

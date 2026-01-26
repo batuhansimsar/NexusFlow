@@ -111,6 +111,21 @@ public class ChatHub : Hub
     public async Task SendMessage(SendMessageCommand command)
     {
         command.SenderId = GetUserId();
+        
+        // Check if user has SendMessages permission
+        var roomMember = await _context.RoomMembers
+            .FirstOrDefaultAsync(rm => rm.RoomId == command.RoomId && rm.UserId == command.SenderId);
+
+        if (roomMember == null)
+        {
+            throw new UnauthorizedAccessException("You are not a member of this room");
+        }
+
+        if (!roomMember.Permissions.HasFlag(Domain.Enums.RoomPermission.SendMessages))
+        {
+            throw new UnauthorizedAccessException("You don't have permission to send messages in this room");
+        }
+
         var message = await _mediator.Send(command);
 
         // Broadcast to all users in the room

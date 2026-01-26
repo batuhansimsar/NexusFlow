@@ -33,14 +33,15 @@ public class CreateRoomCommandHandler : IRequestHandler<CreateRoomCommand, RoomD
 
         await _context.Rooms.AddAsync(room, cancellationToken);
 
-        // Add creator as admin member
+        // Add creator as admin member with all permissions
         var creatorMember = new RoomMember
         {
             Id = Guid.NewGuid(),
             RoomId = room.Id,
             UserId = request.CreatedById,
             JoinedAt = DateTime.UtcNow,
-            IsAdmin = true
+            IsAdmin = true,
+            Permissions = Domain.Enums.RoomPermission.All
         };
 
         await _context.RoomMembers.AddAsync(creatorMember, cancellationToken);
@@ -56,7 +57,8 @@ public class CreateRoomCommandHandler : IRequestHandler<CreateRoomCommand, RoomD
                     RoomId = room.Id,
                     UserId = memberId,
                     JoinedAt = DateTime.UtcNow,
-                    IsAdmin = false
+                    IsAdmin = false,
+                    Permissions = Domain.Enums.RoomPermission.SendMessages
                 };
 
                 await _context.RoomMembers.AddAsync(member, cancellationToken);

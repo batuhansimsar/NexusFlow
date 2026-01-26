@@ -38,4 +38,59 @@ public class RoomsController : ControllerBase
         var result = await _mediator.Send(command);
         return Ok(result);
     }
+
+    /// <summary>
+    /// Update room member permissions (requires ManageMembers permission)
+    /// </summary>
+    [HttpPost("{roomId}/members/{userId}/permissions")]
+    public async Task<IActionResult> UpdateRoomPermissions(
+        Guid roomId, 
+        Guid userId, 
+        [FromBody] UpdateRoomPermissionsRequest request)
+    {
+        try
+        {
+            var command = new UpdateRoomPermissionsCommand
+            {
+                RoomId = roomId,
+                UserId = userId,
+                Permissions = request.Permissions
+            };
+
+            await _mediator.Send(command);
+            return Ok(new { message = "Permissions updated successfully" });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Remove a member from the room (requires ManageMembers permission)
+    /// </summary>
+    [HttpDelete("{roomId}/members/{userId}")]
+    public async Task<IActionResult> RemoveRoomMember(Guid roomId, Guid userId)
+    {
+        try
+        {
+            var command = new RemoveRoomMemberCommand
+            {
+                RoomId = roomId,
+                UserIdToRemove = userId
+            };
+
+            await _mediator.Send(command);
+            return Ok(new { message = "Member removed successfully" });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+}
+
+public class UpdateRoomPermissionsRequest
+{
+    public Domain.Enums.RoomPermission Permissions { get; set; }
 }

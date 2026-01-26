@@ -1,4 +1,5 @@
 using NexusFlow.Domain.Common;
+using NexusFlow.Domain.Enums;
 
 namespace NexusFlow.Domain.Entities;
 
@@ -10,6 +11,9 @@ public class User : BaseEntity
     public string? ProfileImageUrl { get; set; }
     public DateTime? LastSeenAt { get; set; }
     public bool IsOnline { get; set; }
+    
+    // Authorization
+    public UserRole Role { get; set; } = UserRole.User;
     
     // Refresh token for JWT
     public string? RefreshToken { get; set; }
